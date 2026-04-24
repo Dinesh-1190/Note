@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Semesters – NoteVault</title>
+  <meta name="description" content="Select your semester to browse subjects and notes."/>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .sem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+    .sem-num-badge {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary-light), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .sem-card-label { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+    .sem-subject-count { font-size: 0.8rem; color: var(--text-dim); margin-top: 6px; }
+    .sem-card {
+      min-height: 160px;
+      justify-content: flex-start;
+    }
+    .branch-hero-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 50px;
+      padding: 10px 20px;
+      margin-bottom: 24px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="loader-logo">📚 NoteVault</div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+  </div>
+
+  <canvas id="particles-canvas"></canvas>
+  <div class="blob-container">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+  </div>
+
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">📚 NoteVault</a>
+    <div class="nav-right">
+      <a href="index.html" class="nav-home-btn">🏠 Home</a>
+    </div>
+  </nav>
+
+  <div class="page-content">
+    <div class="section-header animate-in">
+      <div class="breadcrumb" id="breadcrumb"></div>
+      <div style="height:20px"></div>
+      <div class="branch-hero-chip" id="branch-chip"></div>
+      <h1 class="section-title">Select Your Semester</h1>
+      <p class="section-subtitle">Choose a semester to explore subjects and download notes.</p>
+    </div>
+
+    <div class="sem-grid" id="sem-grid"></div>
+  </div>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('site-footer').textContent = SITE_CONFIG.footerText + ' • ' + new Date().getFullYear();
+
+      const { branch } = getParams();
+      if (!branch || !NOTES_DATA[branch]) {
+        document.body.innerHTML += '<div class="empty-state"><div class="icon">⚠️</div><p>Branch not found. <a href="index.html">Go Home</a></p></div>';
+        return;
+      }
+
+      const meta = BRANCH_META[branch] || { icon: '📖', color: '#7c3aed' };
+      document.title = `${branch} Semesters – NoteVault`;
+
+      // Breadcrumb
+      document.getElementById('breadcrumb').innerHTML = `
+        <a href="index.html">Home</a>
+        <span>/</span>
+        <span class="current">${branch}</span>
+      `;
+
+      // Branch chip
+      document.getElementById('branch-chip').innerHTML = `${meta.icon} ${branch}`;
+
+      const grid = document.getElementById('sem-grid');
+      const semData = NOTES_DATA[branch];
+
+      for (let i = 1; i <= SITE_CONFIG.totalSemesters; i++) {
+        const semKey = `Semester ${i}`;
+        const subjects = semData[semKey] ? Object.keys(semData[semKey]) : [];
+        const hasNotes = subjects.length > 0;
+
+        const card = document.createElement('a');
+        card.className = 'glass-card sem-card';
+        card.style.animationDelay = `${i * 0.07}s`;
+        card.href = hasNotes ? `subject.html?branch=${enc(branch)}&sem=${enc(semKey)}` : '#';
+        if (!hasNotes) card.style.opacity = '0.45';
+
+        card.innerHTML = `
+          <div class="sem-num-badge">${i}</div>
+          <div class="sem-card-label">Semester ${i}</div>
+          <div class="sem-subject-count">${hasNotes ? subjects.length + ' subject' + (subjects.length !== 1 ? 's' : '') : 'No notes yet'}</div>
+          <div class="card-arrow">${hasNotes ? 'View Subjects →' : 'Coming Soon'}</div>
+        `;
+        if (hasNotes) addRipple(card);
+        grid.appendChild(card);
+      }
+    });
+  </script>
+</body>
+</html>

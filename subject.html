@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Subjects – NoteVault</title>
+  <meta name="description" content="Browse subjects and access study notes."/>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    /* subject icon colors cycle */
+    .subj-icons { --icons: "📐","📘","🔬","⚗️","🧮","🖥️","🌐","⚡","🧠","📊","🔧","🧬","📝","🏗️","⚙️"; }
+    .subject-card { cursor: pointer; }
+    .subject-card .card-icon { font-size: 2rem; }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="loader-logo">📚 NoteVault</div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+  </div>
+
+  <canvas id="particles-canvas"></canvas>
+  <div class="blob-container">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+  </div>
+
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">📚 NoteVault</a>
+    <div class="nav-right">
+      <a href="index.html" class="nav-home-btn">🏠 Home</a>
+    </div>
+  </nav>
+
+  <div class="page-content">
+    <div class="section-header animate-in">
+      <div class="breadcrumb" id="breadcrumb"></div>
+      <div style="height:20px"></div>
+      <div class="section-badge" id="sem-badge"></div>
+      <h1 class="section-title" id="page-title">Select a Subject</h1>
+      <p class="section-subtitle">Pick a subject to view and download notes from contributors.</p>
+    </div>
+
+    <!-- Motivational Quote -->
+    <div style="max-width:700px;margin:0 auto 8px;padding:0 24px;" class="animate-in-delay-1">
+      <div class="quote-box" id="quote-box"></div>
+    </div>
+
+    <div class="cards-grid" id="subjects-grid"></div>
+  </div>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const SUBJ_ICONS = ['📐','📘','🔬','⚗️','🧮','🖥️','🌐','⚡','🧠','📊','🔧','🧬','📝','🏗️','⚙️','🎯','🔍','💡','🛠️'];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('site-footer').textContent = SITE_CONFIG.footerText + ' • ' + new Date().getFullYear();
+
+      const { branch, sem } = getParams();
+      if (!branch || !sem || !NOTES_DATA[branch] || !NOTES_DATA[branch][sem]) {
+        document.body.innerHTML += '<div class="empty-state"><div class="icon">⚠️</div><p>Data not found. <a href="index.html">Go Home</a></p></div>';
+        return;
+      }
+
+      document.title = `${sem} Subjects – ${branch} – NoteVault`;
+
+      // Breadcrumb
+      document.getElementById('breadcrumb').innerHTML = `
+        <a href="index.html">Home</a>
+        <span>/</span>
+        <a href="semester.html?branch=${enc(branch)}">${branch}</a>
+        <span>/</span>
+        <span class="current">${sem}</span>
+      `;
+
+      document.getElementById('sem-badge').textContent = sem;
+      document.getElementById('page-title').textContent = `${branch} — ${sem}`;
+
+      // Quote
+      const q = getRandomQuote();
+      document.getElementById('quote-box').innerHTML = `
+        <div class="quote-text">${q.text}</div>
+        <div class="quote-author">— ${q.author}</div>
+      `;
+
+      const subjects = NOTES_DATA[branch][sem];
+      const grid = document.getElementById('subjects-grid');
+
+      Object.entries(subjects).forEach(([subject, notes], i) => {
+        const icon = SUBJ_ICONS[i % SUBJ_ICONS.length];
+        const card = document.createElement('a');
+        card.className = 'glass-card subject-card';
+        card.style.animationDelay = `${i * 0.07}s`;
+        card.href = `notes.html?branch=${enc(branch)}&sem=${enc(sem)}&subject=${enc(subject)}`;
+        card.innerHTML = `
+          <div class="card-icon">${icon}</div>
+          <div class="card-title">${subject}</div>
+          <div class="card-subtitle">${notes.length} note${notes.length !== 1 ? 's' : ''} available</div>
+          <div class="card-arrow">View Notes →</div>
+        `;
+        addRipple(card);
+        grid.appendChild(card);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NoteVault – Find Your College Notes Instantly</title>
+  <meta name="description" content="Browse college notes by branch, semester, and subject. Download PDFs instantly via Google Drive."/>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    /* ---- HERO ---- */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 100px 24px 60px;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      border-radius: 50px;
+      background: rgba(124,58,237,0.12);
+      border: 1px solid rgba(124,58,237,0.25);
+      color: var(--primary-light);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: 28px;
+      animation: fadeSlideUp 0.7s ease both;
+    }
+    .hero-badge .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.5;transform:scale(0.7);} }
+
+    .hero-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.4rem, 7vw, 5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -1px;
+      margin-bottom: 20px;
+      animation: fadeSlideUp 0.7s ease 0.1s both;
+    }
+    .hero-title .grad {
+      background: linear-gradient(135deg, #fff 20%, var(--primary-light) 50%, var(--accent) 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      background-size: 200% 200%;
+      animation: gradShift 5s ease infinite;
+    }
+    @keyframes gradShift { 0%,100%{background-position:0% 50%;} 50%{background-position:100% 50%;} }
+
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      max-width: 520px;
+      line-height: 1.7;
+      margin-bottom: 40px;
+      animation: fadeSlideUp 0.7s ease 0.2s both;
+    }
+    .hero-cta {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeSlideUp 0.7s ease 0.3s both;
+      margin-bottom: 60px;
+    }
+    .btn-primary {
+      padding: 14px 32px;
+      border-radius: 50px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: var(--transition);
+      box-shadow: 0 8px 32px rgba(124,58,237,0.35);
+      animation: pulseGlow 3s ease-in-out infinite;
+    }
+    .btn-primary:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 16px 48px rgba(124,58,237,0.5); }
+    .btn-ghost {
+      padding: 14px 28px;
+      border-radius: 50px;
+      border: 1px solid var(--glass-border);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      transition: var(--transition);
+      background: var(--glass);
+    }
+    .btn-ghost:hover { background: var(--glass-hover); color: var(--text); border-color: var(--primary); }
+
+    .hero-stats {
+      display: flex;
+      gap: 40px;
+      justify-content: center;
+      animation: fadeSlideUp 0.7s ease 0.4s both;
+      margin-bottom: 80px;
+      flex-wrap: wrap;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary-light), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+    /* scroll arrow */
+    .scroll-down {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-dim);
+      font-size: 0.75rem;
+      animation: fadeIn 1s ease 1s both;
+      cursor: pointer;
+    }
+    .scroll-arrow {
+      width: 24px; height: 24px;
+      border-right: 2px solid var(--text-dim);
+      border-bottom: 2px solid var(--text-dim);
+      transform: rotate(45deg);
+      animation: scrollBounce 1.5s ease-in-out infinite;
+    }
+    @keyframes scrollBounce { 0%,100%{transform:rotate(45deg) translate(0,0);} 50%{transform:rotate(45deg) translate(4px,4px);} }
+
+    /* branches section */
+    .branches-section {
+      position: relative;
+      z-index: 1;
+      padding-bottom: 100px;
+    }
+    .branches-label {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 36px;
+      font-weight: 600;
+    }
+
+    /* branch card extras */
+    .branch-card-bar {
+      height: 3px;
+      border-radius: 10px;
+      margin-top: 12px;
+      opacity: 0.6;
+      transition: var(--transition);
+    }
+    .glass-card:hover .branch-card-bar { opacity: 1; }
+    .card-count {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <!-- LOADER -->
+  <div id="loader">
+    <div class="loader-logo">📚 NoteVault</div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+    <div style="font-size:0.78rem;color:var(--text-muted);">Loading your notes platform...</div>
+  </div>
+
+  <!-- PARTICLES -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- BLOBS -->
+  <div class="blob-container">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">📚 NoteVault</a>
+    <div class="nav-right">
+      <a href="#branches" class="nav-home-btn">Browse Notes</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge"><span class="dot"></span> Premium Study Resources</div>
+    <h1 class="hero-title"><span class="grad">Find Your College<br/>Notes Instantly</span></h1>
+    <p class="hero-sub">Browse by branch, semester & subject. Download PDFs from Google Drive — completely free.</p>
+    <div class="hero-cta">
+      <a href="#branches" class="btn-primary">🚀 Browse Notes</a>
+      <a href="#branches" class="btn-ghost">View All Branches ↓</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num" id="stat-branches">12</div><div class="stat-label">Branches</div></div>
+      <div class="stat"><div class="stat-num">8</div><div class="stat-label">Semesters</div></div>
+      <div class="stat"><div class="stat-num" id="stat-notes">100+</div><div class="stat-label">Notes</div></div>
+    </div>
+    <div class="scroll-down" onclick="document.getElementById('branches').scrollIntoView({behavior:'smooth'})">
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- BRANCHES SECTION -->
+  <section class="branches-section" id="branches">
+    <p class="branches-label">— Select Your Branch —</p>
+    <div class="cards-grid" id="branches-grid"></div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // Render branches
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('site-footer').textContent = SITE_CONFIG.footerText + ' • ' + new Date().getFullYear();
+
+      const grid = document.getElementById('branches-grid');
+      const branches = Object.keys(NOTES_DATA);
+
+      // Count total notes
+      let totalNotes = 0;
+      branches.forEach(b => {
+        Object.values(NOTES_DATA[b]).forEach(sems => {
+          Object.values(sems).forEach(notes => { totalNotes += notes.length; });
+        });
+      });
+      document.getElementById('stat-notes').textContent = totalNotes + '+';
+      document.getElementById('stat-branches').textContent = branches.length;
+
+      branches.forEach((branch, i) => {
+        const meta = BRANCH_META[branch] || { icon: '📖', color: '#7c3aed', grad: 'linear-gradient(135deg,#7c3aed,#2563eb)' };
+        // count subjects
+        let subCount = 0;
+        Object.values(NOTES_DATA[branch]).forEach(sem => { subCount += Object.keys(sem).length; });
+
+        const card = document.createElement('a');
+        card.className = 'glass-card';
+        card.href = `semester.html?branch=${enc(branch)}`;
+        card.style.animationDelay = `${i * 0.06}s`;
+        card.innerHTML = `
+          <div class="card-icon">${meta.icon}</div>
+          <div>
+            <div class="card-title">${branch}</div>
+            <div class="card-count">${subCount} subjects across 8 semesters</div>
+          </div>
+          <div class="branch-card-bar" style="background:${meta.grad}"></div>
+          <div class="card-arrow">Explore →</div>
+        `;
+        addRipple(card);
+        grid.appendChild(card);
+      });
+    });
+  </script>
+</body>
+</html>

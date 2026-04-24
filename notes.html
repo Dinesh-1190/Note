@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Notes – NoteVault</title>
+  <meta name="description" content="Download study notes from Google Drive for free."/>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .notes-list {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .subject-hero {
+      max-width: 780px;
+      margin: 0 auto 0;
+      padding: 0 24px;
+    }
+    .subject-title-big {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.6rem, 4vw, 2.6rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff 40%, var(--primary-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    .note-number {
+      position: absolute;
+      top: 16px; right: 20px;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+    .note-card { position: relative; }
+    .note-card:nth-child(1) { animation-delay: 0.05s; }
+    .note-card:nth-child(2) { animation-delay: 0.12s; }
+    .note-card:nth-child(3) { animation-delay: 0.19s; }
+    .note-card:nth-child(4) { animation-delay: 0.26s; }
+    .note-card:nth-child(5) { animation-delay: 0.33s; }
+    .note-card:nth-child(6) { animation-delay: 0.40s; }
+    .note-card:nth-child(7) { animation-delay: 0.47s; }
+    .note-card:nth-child(8) { animation-delay: 0.54s; }
+
+    .notes-count-badge {
+      display: inline-block;
+      padding: 5px 16px;
+      border-radius: 50px;
+      background: rgba(124,58,237,0.12);
+      border: 1px solid rgba(124,58,237,0.25);
+      color: var(--primary-light);
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 28px;
+    }
+
+    /* EMPTY */
+    .no-notes {
+      text-align: center;
+      padding: 60px 24px;
+      color: var(--text-muted);
+    }
+    .no-notes .emoji { font-size: 3.5rem; margin-bottom: 16px; }
+    .no-notes h3 { font-size: 1.2rem; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+    .no-notes p { font-size: 0.9rem; }
+
+    @media (max-width: 600px) {
+      .note-card { flex-direction: column; align-items: flex-start; }
+      .download-btn { width: 100%; justify-content: center; margin-top: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="loader-logo">📚 NoteVault</div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+  </div>
+
+  <canvas id="particles-canvas"></canvas>
+  <div class="blob-container">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+  </div>
+
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">📚 NoteVault</a>
+    <div class="nav-right">
+      <a href="index.html" class="nav-home-btn">🏠 Home</a>
+    </div>
+  </nav>
+
+  <div class="page-content">
+    <div class="section-header animate-in">
+      <div class="breadcrumb" id="breadcrumb"></div>
+    </div>
+
+    <div class="subject-hero animate-in-delay-1">
+      <h1 class="subject-title-big" id="subject-name"></h1>
+      <div class="notes-count-badge" id="notes-count-badge"></div>
+    </div>
+
+    <!-- Quote -->
+    <div style="max-width:780px;margin:0 auto 24px;padding:0 24px;" class="animate-in-delay-2">
+      <div class="quote-box" id="quote-box"></div>
+    </div>
+
+    <!-- Notes list -->
+    <div class="notes-list" id="notes-list"></div>
+  </div>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('site-footer').textContent = SITE_CONFIG.footerText + ' • ' + new Date().getFullYear();
+
+      const { branch, sem, subject } = getParams();
+      if (!branch || !sem || !subject ||
+          !NOTES_DATA[branch] || !NOTES_DATA[branch][sem] || !NOTES_DATA[branch][sem][subject]) {
+        document.getElementById('notes-list').innerHTML = `
+          <div class="no-notes">
+            <div class="emoji">😕</div>
+            <h3>Notes not found</h3>
+            <p>This subject might not have notes yet. <a href="index.html" style="color:var(--primary-light)">Go Home</a></p>
+          </div>`;
+        return;
+      }
+
+      document.title = `${subject} Notes – NoteVault`;
+
+      const notes = NOTES_DATA[branch][sem][subject];
+
+      // Breadcrumb
+      document.getElementById('breadcrumb').innerHTML = `
+        <a href="index.html">Home</a>
+        <span>/</span>
+        <a href="semester.html?branch=${enc(branch)}">${branch}</a>
+        <span>/</span>
+        <a href="subject.html?branch=${enc(branch)}&sem=${enc(sem)}">${sem}</a>
+        <span>/</span>
+        <span class="current">${subject}</span>
+      `;
+
+      document.getElementById('subject-name').textContent = subject;
+      document.getElementById('notes-count-badge').textContent = `📄 ${notes.length} Note${notes.length !== 1 ? 's' : ''} Available`;
+
+      // Quote
+      const q = getRandomQuote();
+      document.getElementById('quote-box').innerHTML = `
+        <div class="quote-text">${q.text}</div>
+        <div class="quote-author">— ${q.author}</div>
+      `;
+
+      // Render notes
+      const list = document.getElementById('notes-list');
+      if (notes.length === 0) {
+        list.innerHTML = `
+          <div class="no-notes">
+            <div class="emoji">📭</div>
+            <h3>No notes yet</h3>
+            <p>Be the first to contribute notes for this subject!</p>
+          </div>`;
+        return;
+      }
+
+      notes.forEach((note, i) => {
+        const card = document.createElement('div');
+        card.className = 'note-card';
+        card.style.animationDelay = `${i * 0.07}s`;
+        card.innerHTML = `
+          <div class="note-number">#${i + 1}</div>
+          <div class="note-icon">📄</div>
+          <div class="note-info">
+            <div class="note-title">${note.title}</div>
+            <div class="note-meta">${subject} • ${sem} • ${branch}</div>
+          </div>
+          <a class="download-btn"
+             href="${note.link}"
+             target="_blank"
+             rel="noopener noreferrer"
+             onclick="this.querySelector('.dl-text').textContent='Opening...'">
+            <span class="dl-text">⬇ Download</span>
+          </a>
+        `;
+        list.appendChild(card);
+      });
+    });
+  </script>
+</body>
+</html>
